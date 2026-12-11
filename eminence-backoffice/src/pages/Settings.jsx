@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { segmentRanges } from '../format.js'
+import CaptchaCard from './CaptchaCard.jsx'
 
 const LANGS = { fr: 'Français', en: 'English' }
 const SEG_KEYS = { low: 'detractor', mid: 'neutral', high: 'promoter' }
@@ -23,6 +24,7 @@ const TEXT_LABELS = [
   ['choiceError', 'Choix multiple : aucune option cochée'],
   ['sending', 'Bouton pendant l’envoi'],
   ['sendError', 'Erreur d’envoi'],
+  ['captchaError', 'Erreur de la protection anti-robot'],
   ['thanksTitle', 'Remerciement : titre'],
   ['thanksText', 'Remerciement : texte'],
   ['alreadyTitle', 'Déjà répondu : titre'],
@@ -163,6 +165,8 @@ export default function SettingsPage() {
           Aperçu sans enregistrement : <a href={`${base}?preview=1`} target="_blank" rel="noreferrer">{base}?preview=1</a> (si l’aperçu est autorisé dans config.php).
         </p>
       </section>
+
+      <CaptchaCard />
 
       <section className="card">
         <div className="card-head"><h2>Général</h2></div>
@@ -335,7 +339,7 @@ function ChoiceStepRow({ d, last, seg, form, ro, update }) {
 }
 
 function TextRow({ k, label, form, ro, update }) {
-  const long = ['initial', 'consent', 'sendError', 'invalidText', 'closedText', 'alreadyText', 'thanksText'].includes(k)
+  const long = ['initial', 'consent', 'sendError', 'captchaError', 'invalidText', 'closedText', 'alreadyText', 'thanksText'].includes(k)
   return (
     <>
       <label className="key" htmlFor={`t-${k}-fr`}>{label}</label>

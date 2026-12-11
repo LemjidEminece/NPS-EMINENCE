@@ -135,6 +135,24 @@ Le questionnaire appelle `api/`, et le back-office appelle `../api/`. Ces trois 
 
 À chaque réponse, la fiche contact est mise à jour, et une note datée contenant la note et les réponses est ajoutée à sa timeline (option `create_note`).
 
+### Protection anti-robot (Google reCAPTCHA v3)
+
+Invisible pour le client : aucune case à cocher. Google attribue un score à chaque envoi (0 = robot, 1 = humain) et l'API refuse les réponses sous le score minimum. Désactivée par défaut, elle se règle dans le back-office : **Paramètres → Protection anti-robot**.
+
+1. Créer les clés sur <https://www.google.com/recaptcha/admin/create> : type **« Basé sur les scores (v3) »**, domaine `eminence-group.ch` (ajouter `localhost` pour tester en local).
+2. Dans le back-office, coller la **clé de site** et la **clé secrète**, puis **Enregistrer la protection**.
+3. Cliquer sur **Tester les clés enregistrées** : le back-office demande un jeton à Google et l'API le vérifie (score et domaine affichés).
+4. Cocher **Activer la protection** et enregistrer.
+
+Fonctionnement :
+
+- La clé secrète est **chiffrée en base** avec `app_secret` et n'est jamais renvoyée au navigateur. Si `app_secret` change, il faut la ressaisir.
+- Seule la clé de site (publique) est envoyée au questionnaire, qui charge reCAPTCHA et joint un jeton (action `nps_submit`) à la réponse.
+- Refus (jeton absent, invalide, autre action, score trop bas) : HTTP 403 `captcha_failed`. Le client voit le texte « Erreur de la protection anti-robot » (modifiable dans les textes) et garde ses réponses.
+- Si Google est injoignable, la réponse est acceptée et l'incident est noté dans le journal PHP : les vrais clients ne sont pas bloqués, et le plafond d'envois par IP reste actif.
+- Le badge reCAPTCHA est masqué. Google l'autorise à condition d'afficher sa mention, présente en bas du questionnaire.
+- reCAPTCHA transmet des données de navigation à Google : à mentionner dans la politique de confidentialité.
+
 ## 5. Dashboard Sales
 
 Deux options, cumulables :

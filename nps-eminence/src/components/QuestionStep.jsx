@@ -97,7 +97,7 @@ export default function QuestionStep({
         </div>
         {sendError && (
           <p className="send-error" role="alert">
-            {t.sendError}
+            {t[sendError] || t.sendError}
           </p>
         )}
       </div>

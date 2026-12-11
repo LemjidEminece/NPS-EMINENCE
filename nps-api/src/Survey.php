@@ -91,6 +91,8 @@ final class Survey
             'choice'           => $s['choice'],
             'texts'            => array_intersect_key($s['texts'], array_flip($s['languages'])),
             'allow_preview'    => (bool) Config::get('survey.allow_preview', false),
+            // Protection anti-robot (reCAPTCHA v3) : null si désactivée.
+            'captcha'          => Captcha::publicConfig(),
         ];
     }
 
@@ -148,6 +150,7 @@ final class Survey
 
         $id = (string)($b['contactId'] ?? '');
         self::checkLink($id, $b['sig'] ?? null);
+        Captcha::verifySubmission($b['captchaToken'] ?? null);
 
         $campaign = self::activeCampaign($b['campaign'] ?? null);
         if (!$campaign || !self::isOpen($campaign)) {

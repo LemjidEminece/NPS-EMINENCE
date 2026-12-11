@@ -85,3 +85,8 @@
 .choice-option:focus-within{outline:none;outline-offset:0px}
 .choice-field[aria-invalid=true] .choice-option{}
 @media(max-width:520px){.choice-option{flex:1 1 calc(50% - 10px);font-size:13px;padding:10px 12px}}
+
+/* reCAPTCHA v3 : badge masqué, remplacé par la mention captcha-notice (autorisé par Google). */
+.grecaptcha-badge { visibility: hidden !important; }
+.captcha-notice { margin: 18px auto 0; max-width: 640px; padding: 0 20px; font-size: 11px; line-height: 1.5; text-align: center; opacity: .75; }
+.captcha-notice a { color: inherit; text-decoration: underline; }

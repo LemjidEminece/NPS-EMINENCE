@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DEFAULT_CONFIG, A11Y } from './defaultContent.js'
 import { getConfig, getStatus, submitResponse } from './api.js'
+import { captchaToken, loadCaptcha } from './captcha.js'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Motifs from './components/Motifs.jsx'
@@ -83,6 +84,8 @@ export default function App() {
       setLang(startLang)
       setPreview(isPreview)
       setScreen(next)
+      // Protection anti-robot activée dans le back-office : reCAPTCHA v3 chargé dès l'ouverture.
+      if (next === 'survey' && !isPreview && cfg.captcha?.siteKey) loadCaptcha(cfg.captcha.siteKey).catch(() => {})
     })()
     return () => {
       cancelled = true
@@ -176,7 +179,18 @@ export default function App() {
     setSending(true)
     setSendError(false)
     try {
+      let token
+      if (config.captcha?.siteKey) {
+        try {
+          token = await captchaToken(config.captcha.siteKey, config.captcha.action)
+        } catch {
+          // reCAPTCHA bloqué (bloqueur de publicité…) ou injoignable : message dédié, réponses conservées.
+          setSendError('captchaError')
+          return
+        }
+      }
       const r = await submitResponse({
+        captchaToken: token,
         contactId: LINK.id,
         sig: LINK.sig || undefined,
         campaign: LINK.campaign || undefined,
@@ -193,6 +207,7 @@ export default function App() {
       else if (r.status === 409) setScreen('already')
       else if (r.status === 410) setScreen('closed')
       else if (code === 'invalid_link') setScreen('invalid')
+      else if (code === 'captcha_failed') setSendError('captchaError')
       else if (code === 'invalid_choices' && choice) {
         setStep(choicePos)
         setChoiceError(true)
@@ -304,7 +319,23 @@ export default function App() {
       {screen === 'invalid' && <StatusScreen id="invalid" title={t.invalidTitle} text={t.invalidText} />}
       {screen === 'closed' && <StatusScreen id="closed" title={t.closedTitle} text={t.closedText} />}
 
+      {screen === 'survey' && !preview && config?.captcha && <CaptchaNotice lang={lang} />}
+
       <Footer t={t} />
     </main>
+  )
+}
+
+// Mention imposée par Google quand le badge reCAPTCHA est masqué (voir production.css).
+function CaptchaNotice({ lang }) {
+  const fr = lang === 'fr'
+  return (
+    <p className="captcha-notice">
+      {fr ? 'Ce questionnaire est protégé par reCAPTCHA. Les ' : 'This survey is protected by reCAPTCHA. The Google '}
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{fr ? 'règles de confidentialité' : 'Privacy Policy'}</a>
+      {fr ? ' et les ' : ' and '}
+      <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">{fr ? 'conditions d’utilisation' : 'Terms of Service'}</a>
+      {fr ? ' de Google s’appliquent.' : ' apply.'}
+    </p>
   )
 }

@@ -89,6 +89,19 @@ try {
         Auth::audit((int)$me['id'], 'update_settings', $saved['version']);
         Http::json(['survey' => $saved]);
 
+    /* ---------- Back-office : protection anti-robot (reCAPTCHA v3) ---------- */
+    } elseif ($route('GET', '/admin/captcha') !== null) {
+        Auth::require('admin');
+        Http::json(Captcha::adminView());
+    } elseif ($route('PUT', '/admin/captcha') !== null) {
+        $me = Auth::require('admin');
+        $saved = Captcha::save(Http::body(), (int)$me['id']);
+        Auth::audit((int)$me['id'], 'update_captcha', $saved['enabled'] ? 'enabled' : 'disabled');
+        Http::json($saved);
+    } elseif ($route('POST', '/admin/captcha/test') !== null) {
+        Auth::require('admin');
+        Http::json(Captcha::test(Http::body()['token'] ?? null));
+
     /* ---------- Back-office : campagnes ---------- */
     } elseif ($route('GET', '/admin/campaigns') !== null) {
         Auth::require();

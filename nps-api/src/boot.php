@@ -10,6 +10,7 @@ require __DIR__ . '/Http.php';
 require __DIR__ . '/RateLimit.php';
 require __DIR__ . '/Settings.php';
 require __DIR__ . '/HubSpot.php';
+require __DIR__ . '/Captcha.php';
 require __DIR__ . '/Survey.php';
 require __DIR__ . '/Auth.php';
 require __DIR__ . '/Admin.php';

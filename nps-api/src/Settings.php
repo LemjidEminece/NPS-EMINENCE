@@ -22,6 +22,8 @@ final class Settings
         'identityTitle', 'lastNameLabel', 'firstNameLabel', 'emailLabel', 'requiredError', 'emailError',
         // Question à choix multiple (fin du questionnaire).
         'choiceHint', 'choiceError',
+        // Protection anti-robot (reCAPTCHA) : envoi refusé.
+        'captchaError',
     ];
 
     /** Nombre maximal d'options pour la question à choix multiple. */
@@ -70,6 +72,7 @@ final class Settings
                     'thanksText'     => 'Votre avis nous aide à améliorer notre accompagnement.',
                     'sending'        => 'Envoi en cours…',
                     'sendError'      => "Votre réponse n'a pas pu être enregistrée. Vérifiez votre connexion puis cliquez à nouveau sur Envoyer.",
+                    'captchaError'   => "La vérification anti-robot n'a pas abouti. Désactivez un éventuel bloqueur de publicité, rechargez la page puis cliquez à nouveau sur Envoyer.",
                     'alreadyTitle'   => 'Vous avez déjà répondu.',
                     'alreadyText'    => 'Votre avis a bien été enregistré. Merci pour le temps que vous nous avez accordé.',
                     'invalidTitle'   => 'Ce lien n’est pas valide.',
@@ -124,6 +127,7 @@ final class Settings
                     'thanksText'     => 'Your feedback helps us improve our support.',
                     'sending'        => 'Sending…',
                     'sendError'      => 'Your answer could not be saved. Check your connection, then click Submit again.',
+                    'captchaError'   => 'The anti-robot check did not succeed. Disable any ad blocker, reload the page, then click Submit again.',
                     'alreadyTitle'   => 'You have already answered.',
                     'alreadyText'    => 'Your feedback has been recorded. Thank you for your time.',
                     'invalidTitle'   => 'This link is not valid.',

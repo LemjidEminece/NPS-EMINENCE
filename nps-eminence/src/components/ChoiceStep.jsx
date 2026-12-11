@@ -96,7 +96,7 @@ export default function ChoiceStep({
         </div>
         {sendError && (
           <p className="send-error" role="alert">
-            {t.sendError}
+            {t[sendError] || t.sendError}
           </p>
         )}
       </div>
