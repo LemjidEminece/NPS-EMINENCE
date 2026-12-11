@@ -1,0 +1,17 @@
+# Eminence Group — NPS API (Apache / Infomaniak)
+Options -Indexes
+RewriteEngine On
+
+# Transmet l'en-tête Authorization à PHP (nécessaire en mode FastCGI).
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Bloque l'accès direct au code, à la configuration, aux scripts et à la base locale.
+RewriteRule ^(src|sql|tools|storage)(/|$) - [F,L]
+RewriteRule ^(config|config\.example)\.php$ - [F,L]
+RewriteRule (^|/)\. - [F,L]
+
+# Toutes les autres URL passent par main.php (point d'entrée unique).
+DirectoryIndex main.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ main.php [QSA,L]
