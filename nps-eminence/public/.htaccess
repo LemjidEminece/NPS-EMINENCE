@@ -1,0 +1,6 @@
+# Eminence Group — NPS : ne pas indexer ce dossier dans les moteurs de recherche.
+# S'ajoute à la balise <meta name="robots"> de index.html et couvre aussi images, JS et CSS.
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
+Options -Indexes
